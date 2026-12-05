@@ -1,0 +1,104 @@
+{
+  "query": "Elsbeth Okonkwe",
+  "country": "United Arab Emirates",
+  "dob": "1991-02-20",
+  "timestamp": "2026-12-06 04:52",
+  "llm": "Ollama (llama3.2:latest)",
+  "warnings": [
+    "Web search returned nothing (offline or blocked)."
+  ],
+  "db_results": [
+    {
+      "entity_name": "Elsbeth Okonkwe",
+      "aliases": null,
+      "entity_type": "PERSON",
+      "country": "United Arab Emirates",
+      "date_of_birth": "1991-02-20",
+      "risk_category": "financial_crime",
+      "event_type": "conviction",
+      "evidence_text": "SYNTHETIC: Elsbeth Okonkwe is named in a fictional conviction related to financial crime.",
+      "confidence": 0.57,
+      "data_status": "SYNTHETIC_TEST_DATA",
+      "source_title": "Synthetic record for Elsbeth Okonkwe",
+      "source_organization": "Synthetic Court Registry B",
+      "source_url": "N/A (synthetic)",
+      "identity": "MATCH"
+    },
+    {
+      "entity_name": "Elsbeth Okonkwe",
+      "aliases": null,
+      "entity_type": "PERSON",
+      "country": "India",
+      "date_of_birth": "1990-03-18",
+      "risk_category": "corruption",
+      "event_type": "investigation",
+      "evidence_text": "SYNTHETIC: Elsbeth Okonkwe is named in a fictional investigation related to corruption.",
+      "confidence": 0.95,
+      "data_status": "SYNTHETIC_TEST_DATA",
+      "source_title": "Synthetic record for Elsbeth Okonkwe",
+      "source_organization": "Synthetic Sanctions List C",
+      "source_url": "N/A (synthetic)",
+      "identity": "NO_MATCH"
+    }
+  ],
+  "web_results": [],
+  "report": {
+    "entity": {
+      "name": "Elsbeth Okonkwe"
+    },
+    "matches": {
+      "count": 1,
+      "records": [
+        {
+          "entity_name": "Elsbeth Okonkwe",
+          "aliases": null,
+          "entity_type": "PERSON",
+          "country": "United Arab Emirates",
+          "date_of_birth": "1991-02-20",
+          "risk_category": "financial_crime",
+          "event_type": "conviction",
+          "evidence_text": "SYNTHETIC: Elsbeth Okonkwe is named in a fictional conviction related to financial crime.",
+          "confidence": 0.57,
+          "data_status": "SYNTHETIC_TEST_DATA",
+          "source_title": "Synthetic record for Elsbeth Okonkwe",
+          "source_organization": "Synthetic Court Registry B",
+          "source_url": "N/A (synthetic)",
+          "identity": "MATCH"
+        }
+      ]
+    },
+    "risk_assessment": {
+      "categories": [
+        "financial_crime"
+      ],
+      "confidence": 0.57,
+      "identity_confidence": 0.57
+    },
+    "sources": {
+      "count": 1,
+      "records": [
+        {
+          "title": "Synthetic record for Elsbeth Okonkwe",
+          "organization": "Synthetic Court Registry B",
+          "url": "N/A (synthetic)"
+        }
+      ]
+    },
+    "verification": {
+      "conflicts": []
+    },
+    "summary": "Found 1 potential matches. Risk categories identified: financial_crime.",
+    "excluded_namesakes": 1
+  },
+  "ai": {
+    "entity": "Elsbeth Okonkwe",
+    "confidence": 0.0,
+    "risk_categories": [
+      "financial_crime"
+    ],
+    "conflicts": [],
+    "evidence_reliability": "synthetic",
+    "overall_assessment": "Unverified, synthetic test data"
+  },
+  "ai_error": null
+}
