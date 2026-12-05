@@ -1,7 +1,7 @@
 """
 Sentinel: Risk Intelligence Suite - one program, two tools:
 
-  1) Entity research : database search + web search + Gemini analysis (person/company)
+  1) Entity research : database search + web search + LLM analysis (local Llama or Gemini)
   2) Risk level check: ML model predicts Low/Medium/High supervision risk for an NIJ record ID
   3) (Re)train the ML model
 
@@ -30,14 +30,10 @@ DISCLAIMER = ("Research/education project only. Outputs are NOT validated risk t
 
 
 # ----------------------------------------------------------------------------------------
-# Option 1: entity research
+# Option 1: entity research (all the work happens in pipeline.py)
 # ----------------------------------------------------------------------------------------
 def run_entity_research():
-    # Imported here so the ML option still works if these libraries are not installed
-    from entity_search import search
-    from researcher import research
-    from llm import analyze_research
-    from web_search import web_search
+    from pipeline import run_research  # imported here so the ML option works without these libraries
 
     query = input("\n🔎 Enter a person or company to research: ").strip()
     if not query:
@@ -45,73 +41,14 @@ def run_entity_research():
         return
     logging.info(f"Research query received: {query}")
 
-    # Database search
-    try:
-        results = search(query)
-        logging.info(f"Database search completed. Found {len(results)} matches")
-    except FileNotFoundError as e:
-        logging.error(str(e))
-        print(f"❌ {e}")
-        return
-    except Exception as e:
-        logging.error(f"Search failed: {e}")
-        print(f"❌ An error occurred during the search: {e}")
-        return
+    print("\nResearching (database + web + LLM). A local Llama can take a minute...\n")
+    out = run_research(query)
 
-    print("\n" + "=" * 60 + "\n🔎 DATABASE SEARCH\n" + "=" * 60)
-    print(f"Entity: {query}")
-    print(f"Potential matches: {len(results)}")
-
-    # Web search (web_results always exists, even when the search fails)
-    print("\n" + "=" * 60 + "\n🌐 WEB SEARCH\n" + "=" * 60)
-    web_results = web_search(query)
-    for i, result in enumerate(web_results, 1):
-        print(f"\n[{i}] {result.get('title')}")
-        print(f"    🔗 {result.get('href')}")
-        print(f"    {result.get('body')}")
-    if not web_results:
-        print("No web results.")
-
-    # Rule-based research report
-    try:
-        report = research(query, results)
-        logging.info("Research completed successfully")
-    except Exception as e:
-        logging.error(f"Research failed: {e}")
-        print(f"❌ An error occurred during the research: {e}")
-        return
-
-    print("\n" + "=" * 60 + "\n📋 FINAL REPORT\n" + "=" * 60)
-    print(f"\n👤 Entity: {report['entity']['name']}")
-    print(f"🔍 Matches: {report['matches']['count']}")
-    print(f"📚 Sources: {report['sources']['count']}")
-    print("\n--- Risk Assessment ---")
-    print(f"⚠️  Risk Categories: {report['risk_assessment']['categories']}")
-    print(f"📊 Confidence: {report['risk_assessment']['confidence']}")
-    print(f"🧩 Identity Confidence: {report['risk_assessment']['identity_confidence']}")
-    print("\n--- Verification ---")
-    print(f"⚡ Conflicts: {report['verification']['conflicts']}")
-    print("\n--- Summary ---")
-    print(report["summary"])
-
-    # Gemini analysis
-    print("\n" + "=" * 60 + "\n🤖 AI RISK ANALYSIS\n" + "=" * 60)
-    try:
-        ai = analyze_research(report, web_results)
-        logging.info("AI analysis completed successfully")
-        print(f"\n👤 Entity: {ai['entity']}")
-        print(f"📊 Confidence: {ai['confidence']}")
-        print(f"⚠️  Risk Categories: {ai['risk_categories']}")
-        print(f"⚡ Conflicts: {ai['conflicts']}")
-        print(f"📚 Evidence Reliability: {ai['evidence_reliability']}")
-        print("\n📝 Overall Assessment:")
-        print(ai["overall_assessment"])
-    except Exception as e:
-        logging.error(f"AI analysis failed: {e}")
-        print(f"❌ AI analysis failed: {e}")
-        print("   (Check that GEMINI_API_KEY is set. The database report above is still valid.)")
-
-    print("\n" + "=" * 60 + "\n✅ RESEARCH COMPLETE\n" + "=" * 60)
+    print("=" * 60)
+    print(out["markdown"])
+    print("=" * 60)
+    if out["files"]:
+        print(f"💾 Report saved to:\n   {out['files'][0]}\n   {out['files'][1]}")
 
 
 # ----------------------------------------------------------------------------------------
@@ -164,7 +101,7 @@ def main():
     print(DISCLAIMER)
 
     while True:
-        print("\n[1] Research a person/company (database + web + Gemini)")
+        print("\n[1] Research a person/company (database + web + LLM report)")
         print("[2] Check a risk level by NIJ record ID (ML model)")
         print("[3] Retrain the ML model")
         print("[q] Quit")

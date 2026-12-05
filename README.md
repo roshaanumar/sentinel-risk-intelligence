@@ -5,7 +5,7 @@
 One program with two tools:
 
 1. **ML risk-level classifier** - predicts Low / Medium / High supervision risk (grouped from the 1-10 `Supervision_Risk_Score_First`) for a record of the NIJ Recidivism dataset. Compares 6 models (baseline, Naive Bayes, Logistic Regression, Decision Tree, Random Forest, Gradient Boosting) with 5-fold CV, test-set metrics, and a fairness check by race and gender.
-2. **Entity research assistant** - looks a person/company up in a local CSV, searches the web (DuckDuckGo), builds a rule-based report, then asks Gemini to compare both sources and return structured JSON.
+2. **Entity research assistant** - looks a person/company up in a local CSV, searches the web (DuckDuckGo), builds a rule-based report, then asks an LLM (local **Llama through Ollama** by default, or Gemini) to compare both sources and return structured JSON. The result is a full Markdown report saved in `outputs/`.
 
 > Research/education project only. Not a validated risk tool. Do not use for hiring, parole, sanctions or other real decisions.
 
@@ -17,7 +17,9 @@ ml_model.py          ML: cleaning, features, training, evaluation, prediction
 entity_search.py     database search in the entity CSV
 researcher.py        rule-based report from the matches
 web_search.py        web search
-llm.py               Gemini analysis
+pipeline.py          whole research workflow in one function
+report_writer.py     builds and saves the Markdown/JSON report
+llm.py               LLM analysis (Ollama/Llama or Gemini)
 config.py            paths and settings
 notebooks/           ML notebook with saved outputs
 data/                NIJ_DataSet.csv, entity_matching_test_cases.csv
@@ -33,7 +35,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-For the Gemini part, copy `.env.example` to `.env` and put your key in it (get one from Google AI Studio). The ML part needs no key.
+**LLM for the research part (default: local Llama):** install [Ollama](https://ollama.com), then run `ollama pull llama3.2` and keep the Ollama app open. No API key is needed. Optionally copy `.env.example` to `.env` to pick a model, or to switch to Gemini (`LLM_PROVIDER=gemini` plus `GEMINI_API_KEY`). The ML part needs neither.
 
 ## Run
 
@@ -41,7 +43,7 @@ For the Gemini part, copy `.env.example` to `.env` and put your key in it (get o
 python main.py
 ```
 
-Menu: `1` entity research, `2` risk level by NIJ record ID, `3` retrain the model.
+Menu: `1` entity research (prints the full report and saves it to `outputs/report_<name>_<time>.md` and `.json`), `2` risk level by NIJ record ID, `3` retrain the model.
 The first time you choose `2`, the models are trained (a few minutes) and saved to `outputs/risk_model.joblib`.
 
 Notebook (full ML workflow with plots): open `notebooks/sentinel_ml_risk_classifier.ipynb` and run all cells.
