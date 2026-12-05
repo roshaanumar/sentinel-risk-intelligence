@@ -20,16 +20,20 @@ def build_markdown(out):
     if out["warnings"]:
         lines += ["> **Warnings**", ">"] + [f"> - {w}" for w in out["warnings"]] + [""]
 
-    # 1. Database matches
-    lines += ["## 1. Database matches", ""]
-    records = report["matches"]["records"]
+    # 1. Database matches (all of them, with the identity check)
+    known = ", ".join(f"{k}: {out[k]}" for k in ("country", "dob") if out.get(k)) or "name only"
+    lines += ["## 1. Database matches", "", f"Known details used for the identity check: {known}", ""]
+    records = out["db_results"]
     if records:
-        lines += ["| Name | Type | Country | Risk category | Event | Confidence | Source |",
-                  "|---|---|---|---|---|---|---|"]
+        lines += ["| Identity | Name | Type | Country | Date of birth | Risk category | Event | Confidence | Source |",
+                  "|---|---|---|---|---|---|---|---|---|"]
         for r in records:
             lines.append("| " + " | ".join(_cell(r.get(k)) for k in (
-                "entity_name", "entity_type", "country", "risk_category", "event_type",
-                "confidence", "source_organization")) + " |")
+                "identity", "entity_name", "entity_type", "country", "date_of_birth", "risk_category",
+                "event_type", "confidence", "source_organization")) + " |")
+        if report.get("excluded_namesakes"):
+            lines += ["", f"{report['excluded_namesakes']} record(s) marked NO_MATCH belong to a different "
+                          "person/company and are left out of the risk assessment below."]
     else:
         lines.append("No database matches found.")
     lines.append("")

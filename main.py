@@ -40,9 +40,11 @@ def run_entity_research():
         print("No input provided.")
         return
     logging.info(f"Research query received: {query}")
+    country = input("   Country, if known (Enter to skip): ").strip()
+    dob = input("   Date of birth YYYY-MM-DD, if known (Enter to skip): ").strip()
 
     print("\nResearching (database + web + LLM). A local Llama can take a minute...\n")
-    out = run_research(query)
+    out = run_research(query, country, dob)
 
     print("=" * 60)
     print(out["markdown"])

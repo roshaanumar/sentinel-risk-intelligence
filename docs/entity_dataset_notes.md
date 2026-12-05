@@ -1,28 +1,56 @@
-# Batch 1 — AI Risk Research Assistant Dataset
+# Entity test set: `data/entity_matching_test_cases.csv`
 
-**128 records** (18 VERIFIED_REAL + 110 SYNTHETIC_TEST_DATA). This is a first installment toward your 1,000–2,000 target, not the full set — see "Known limitations" in `phase3_summary_and_qc_report.md` for why, and the Phase 1 report for how to reach full volume.
+## What it is
 
-## Files
-- `master_dataset_batch1.csv` — **authoritative**, every record, one schema, 20 columns per your spec.
-- `sanctions.csv`, `regulatory_actions.csv`, `enforcement.csv`, `court_cases.csv`, `companies.csv`, `news_evidence.csv`, `entity_matching_test_cases.csv` — convenience views filtered from the master by theme (a record can legitimately appear in more than one view, e.g. a sanctioned company appears in both `sanctions.csv` and `companies.csv`; the master file is the source of truth for record count).
-- `phase3_summary_and_qc_report.md` — counts, distributions, and QC checks (Phase 3 of your spec).
+A labelled test set for the research assistant's matching step. **All 145 rows are synthetic.**
+Every name, company, date of birth and event was invented by `scripts/make_entity_test_data.py`
+(fixed random seed, so the file can be rebuilt exactly). Every row has
+`data_status = SYNTHETIC_TEST_DATA`, every `evidence_text` starts with `SYNTHETIC:`, and
+`source_url` is `N/A (synthetic)`. No real person or company is named.
 
-## How this maps to your architecture
+We used synthetic data here on purpose: a test of "is this record the same person?" needs
+namesakes and look-alike companies with known answers, and attaching invented allegations to
+real people would be harmful. The real-data part of the project is the NIJ dataset (ML part).
 
-| Pipeline stage | What in this dataset exercises it |
+## Columns
+
+| Column | Meaning |
 |---|---|
-| **Search / Provided Sources** | `source_organization`, `source_url`, `source_type` columns simulate what a search stage would retrieve — mix of primary government sources (SEC, DOJ, OFAC) and secondary commentary, so you can test source-quality weighting. |
-| **Collect Documents** | `source_url` + `publication_date` give you real, dereferenceable documents for the 18 VERIFIED_REAL rows to test actual document fetching, and a placeholder for synthetic rows so that stage can be stubbed. |
-| **Extract Text** | `evidence_text` stands in for what your extraction stage would produce — real rows are paraphrased extracts, synthetic rows are explicitly marked. |
-| **Entity Matching** | The core of this batch. `entity_name`, `aliases`, `country`, `date_of_birth` are the inputs; `entity_match_label` (MATCH/POSSIBLE_MATCH/NO_MATCH) and `match_reason` are the ground truth. The 20 same-name-different-person pairs and 15 company name-collision triples (SYN-0001–SYN-0210 range, flagged "Scenario group..." in `notes`) are built specifically to break naive name-only matchers. |
-| **LLM Classification** | `risk_category` + `event_type` are the classification targets; the ADM/Luthar (allegation, not settled), FAT Brands (charged then dismissed), and Ivan Sechin (delisted, ambiguous status) records specifically test that your classifier doesn't conflate "charged" with "guilty" or freeze a stale risk status. |
-| **Generate Structured Result / Structured JSON** | Every row is already flat and typed — treat one CSV row as one target JSON object; `confidence` and `risk_label` are the fields your generation stage should reproduce or justify. |
-| **UI / Report** | `notes` field carries the human-readable caveats (e.g. "litigated, not settled") that a report layer should surface rather than collapse into a bare risk score. |
+| `record_id` | `SYN-0001` ... `SYN-0145` |
+| `test_query`, `query_country`, `query_dob` | what the user searches for and what they already know (blank = unknown) |
+| `entity_name` ... `source_url` | the database record the search returns |
+| `entity_match_label` | ground truth: `MATCH`, `POSSIBLE_MATCH` or `NO_MATCH` |
+| `match_reason` | why that label was given |
 
-## Suggested test sequence
-1. Run entity matching alone first against `entity_matching_test_cases.csv` (91 rows) — check MATCH/POSSIBLE_MATCH/NO_MATCH accuracy before touching classification at all.
-2. Run classification against `enforcement.csv` + `court_cases.csv` — check risk_category/event_type accuracy and, specifically, whether the model respects the allegation-vs-conviction distinction on REAL-0004 (Luthar) and REAL-0008 (FAT Brands).
-3. Run the full pipeline end-to-end on `master_dataset_batch1.csv` and compare output against the `risk_label`/`confidence` columns.
+## Scenarios
 
-## Next batch
-Batch 2 would add: more geographic diversity in the VERIFIED_REAL set (EU/UK/UN sanctions, non-US court records), and can scale the synthetic entity-matching set to any size you want — that part doesn't require search, just tell me the target count. Let me know if you'd like me to proceed with Batch 2, or generate the Python script for pulling OpenSanctions/OFAC bulk data to close the volume gap directly.
+| Scenario | Rows | Label |
+|---|---|---|
+| Same name, same country and date of birth | 20 | MATCH |
+| Same name, different person (other country and date of birth) | 20 | NO_MATCH |
+| Searched by a known alias (`E. Surname`) | 10 | MATCH |
+| Record has no date of birth | 10 | POSSIBLE_MATCH |
+| Company: same name and country | 20 | MATCH |
+| Company: same name, other country | 20 | NO_MATCH |
+| Company: shares one word with the query | 20 | NO_MATCH |
+| Hard: `Surname, First` order in the record | 5 | MATCH |
+| Hard: one-letter spelling difference | 5 | MATCH |
+| Hard: date of birth unknown to the user | 5 | POSSIBLE_MATCH |
+| Hard: `Ltd`/`Limited`, `Co`/`Company`, upper case | 10 | MATCH |
+
+Totals: 70 MATCH, 60 NO_MATCH, 15 POSSIBLE_MATCH; 75 people, 70 companies.
+
+## How it is used
+
+- `python evaluate_matcher.py` (or Part 3 of the notebook) compares a name-only search with the
+  identity matcher in `entity_search.identity_label()` and saves
+  `outputs/entity_matcher_results.csv` and `outputs/entity_01_matcher_confusion.png`.
+- `python main.py`, option 1, searches this file as its database.
+
+## Limitations
+
+- The labels and the matching rules were written by the same people, so scores on this set are
+  optimistic. The "hard" rows exist to show where the rules break.
+- Real watch-list data has transliterations, partial dates, missing fields and errors that this
+  set only imitates.
+- Risk categories and confidence values are random, so they say nothing about real risk.
