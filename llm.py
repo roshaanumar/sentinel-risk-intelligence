@@ -1,4 +1,4 @@
-"""LLM analysis: compare database matches with web results and return structured JSON.
+"""LLM analysis: read the research report for one NIJ record and return a structured assessment as JSON.
 
 Two providers (choose with LLM_PROVIDER in .env):
   ollama  - local Llama through the Ollama app (default, free, private, no API key)
@@ -13,9 +13,10 @@ import config
 _gemini_client = None  # created on first use, so the app starts even without a key
 
 EXPECTED_KEYS = {
-    "entity": "", "confidence": 0.0, "risk_categories": [], "conflicts": [],
-    "evidence_reliability": "", "overall_assessment": "",
+    "record_id": "", "risk_level": "", "confidence": 0.0, "key_risk_factors": [],
+    "protective_factors": [], "conflicts": [], "evidence_reliability": "", "overall_assessment": "",
 }
+LIST_KEYS = ("key_risk_factors", "protective_factors", "conflicts")
 
 
 # ----------------------------------------------------------------------------------------
@@ -105,7 +106,7 @@ def _normalize(result):
     """Small models sometimes skip fields or use the wrong type; fill gaps so printing never fails."""
     out = dict(EXPECTED_KEYS)
     out.update({k: v for k, v in result.items() if k in EXPECTED_KEYS})
-    for key in ("risk_categories", "conflicts"):
+    for key in LIST_KEYS:
         if not isinstance(out[key], list):
             out[key] = [out[key]] if out[key] else []
     try:
@@ -115,42 +116,39 @@ def _normalize(result):
     return out
 
 
-def _compact_report(report, max_records=10, max_text=300):
-    """Shrink the report before sending it, so a local model's context window is not overflowed."""
+def _for_llm(report):
+    """Copy of the report without the recorded score (the answer the model is predicting)."""
     small = json.loads(json.dumps(report, default=str))
-    records = small.get("matches", {}).get("records", [])[:max_records]
-    for rec in records:
-        if isinstance(rec.get("evidence_text"), str):
-            rec["evidence_text"] = rec["evidence_text"][:max_text]
-    small["matches"]["records"] = records
+    small.pop("recorded_score", None)
     return small
 
 
-def analyze_research(report, web_results):
-    """Ask the LLM to combine the database report and the web results into one assessment."""
-    web_small = [{"title": r.get("title"), "url": r.get("href"), "snippet": (r.get("body") or "")[:300]}
-                 for r in web_results]
+def analyze_research(report):
+    """Ask the LLM to write an assessment of one NIJ record from the research report."""
     prompt = f"""
-You are a research analysis assistant.
+You are a research analysis assistant for a university project on the NIJ Recidivism
+Forecasting Challenge dataset (Georgia, USA). Records are anonymised; you only see an ID.
 
-Analyze the research data and web search results below.
+Below is the research report for one record. It contains:
+- record.profile: the person's history from the dataset (race and gender are deliberately removed)
+- ml_prediction: a machine-learning model's predicted supervision risk level (Low / Medium / High)
+  and its probabilities
+- dataset_context: how this person compares with everyone else in the dataset and with a peer group
+- rules: risk and protective factors found by simple hand-written rules, and the level they suggest
+- verification.conflicts: disagreements already found
 
-RESEARCH DATA:
+RESEARCH REPORT:
 
-{json.dumps(_compact_report(report), indent=2)}
-
-WEB SEARCH RESULTS:
-
-{json.dumps(web_small, indent=2)}
-
-Use BOTH the research data and web search results in your analysis.
+{json.dumps(_for_llm(report), indent=2)}
 
 Return your answer as JSON with exactly these fields:
 
 {{
-    "entity": "name of the researched entity",
+    "record_id": "the record ID",
+    "risk_level": "Low, Medium or High: your overall reading",
     "confidence": 0.0,
-    "risk_categories": [],
+    "key_risk_factors": [],
+    "protective_factors": [],
     "conflicts": [],
     "evidence_reliability": "",
     "overall_assessment": ""
@@ -158,14 +156,12 @@ Return your answer as JSON with exactly these fields:
 
 RULES:
 
-- Only use information contained in the research data and web search results.
-- Do not invent facts.
-- Do not assume that two records with the same name represent the same person.
-- Compare the web search results with the research matches.
-- If a web result appears to refer to a different person, mark it as unrelated.
-- If evidence conflicts, mention the conflict.
-- If there is not enough information to verify an identity, say so.
-- Remember that this is synthetic test data.
+- Only use information in the report. Do not invent facts about the person.
+- Never guess or mention race, gender, name or any identity.
+- Explain whether the ML model and the rules agree, and why they might not.
+- If the ML probabilities are close to each other, say the prediction is uncertain.
+- confidence is a number from 0 to 1.
+- This is a research exercise, not a real decision. Say so briefly in overall_assessment.
 - Return ONLY valid JSON.
 """
     return _normalize(_extract_json(_generate(prompt)))

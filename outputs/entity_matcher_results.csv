@@ -1,3 +1,0 @@
-,Accuracy,F1 (macro),Wrong MATCH (false positives)
-Name only (baseline),0.469,0.3157,55.0
-Identity matcher,0.8621,0.8232,5.0

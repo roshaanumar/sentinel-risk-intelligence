@@ -1,53 +1,48 @@
-"""The whole research workflow in one function, used by main.py and by the notebook.
+"""The whole research workflow for one NIJ record ID, used by main.py and by the notebook.
 
-database search -> identity check -> web search -> rule-based report -> LLM analysis -> saved report
+look up record -> ML prediction -> dataset comparison + rule-based report -> LLM analysis -> saved report
+
+Everything comes from the one project dataset, data/NIJ_DataSet.csv.
 """
 import logging
 from datetime import datetime
 
 import llm
-from entity_search import identity_label, search
+import ml_model
 from report_writer import build_markdown, save_report
 from researcher import research
-from web_search import web_search
 
 
-def run_research(query, country="", dob="", save=True):
+def run_research(person_id, bundle, prepared=None, save=True):
     """
-    Research one person/company. Never raises for normal problems: issues go in out['warnings'].
-
-    country and dob (YYYY-MM-DD) are optional. When given, each database match gets an identity
-    label (MATCH / POSSIBLE_MATCH / NO_MATCH) and records that are clearly a different person or
-    company (NO_MATCH) are left out of the risk assessment, so a namesake's record cannot raise
-    the risk of the person searched for.
+    Research one NIJ record. bundle is the trained model (ml_model.load_bundle() / run_training()),
+    prepared is the output of ml_model.load_and_prepare() (pass it in to avoid reloading the CSV).
+    Never raises for normal problems: issues go in out['warnings'] / out['error'] / out['ai_error'].
     """
-    query = " ".join(query.split())
-    out = {"query": query, "country": country, "dob": dob, "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
-           "llm": llm.provider_label(), "warnings": [], "db_results": [], "web_results": [],
-           "report": None, "ai": None, "ai_error": None, "files": []}
+    prepared = prepared or ml_model.load_and_prepare()
+    df = prepared[0]
+    out = {"person_id": person_id, "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
+           "llm": llm.provider_label(), "warnings": [], "report": None, "ai": None,
+           "ai_error": None, "error": None, "files": []}
 
-    # 1. database search (a missing CSV is a warning, not a crash)
-    try:
-        out["db_results"] = search(query)
-    except FileNotFoundError as e:
-        out["warnings"].append(str(e).splitlines()[0] + " Continuing without database matches.")
-    logging.info(f"Database search: {len(out['db_results'])} matches for '{query}'")
-    for rec in out["db_results"]:
-        rec["identity"] = identity_label(rec, query, country, dob)
-    relevant = [r for r in out["db_results"] if r["identity"] != "NO_MATCH"]
+    # 1. look up the record and 2. ML prediction
+    prediction = ml_model.predict_by_id(bundle, person_id, prepared)
+    if prediction is None:
+        out["error"] = f"ID {person_id} is not in the dataset."
+        out["markdown"] = build_markdown(out)
+        return out
+    record = df.loc[df["ID"] == person_id].iloc[0]
+    if prediction["split"].startswith("TRAIN"):
+        out["warnings"].append("The model was trained on this record, so its prediction looks better "
+                               "than it would on a new person. Pick a TEST record for a fair demo.")
+    logging.info(f"Record {person_id}: ML predicted {prediction['predicted']}")
 
-    # 2. web search
-    out["web_results"] = web_search(query)
-    if not out["web_results"]:
-        out["warnings"].append("Web search returned nothing (offline or blocked).")
-
-    # 3. rule-based report
-    out["report"] = research(query, relevant)
-    out["report"]["excluded_namesakes"] = len(out["db_results"]) - len(relevant)
+    # 3. dataset comparison + rule-based report
+    out["report"] = research(person_id, prediction, record, df)
 
     # 4. LLM analysis
     try:
-        out["ai"] = llm.analyze_research(out["report"], out["web_results"])
+        out["ai"] = llm.analyze_research(out["report"])
         logging.info("AI analysis completed")
     except Exception as e:
         out["ai_error"] = str(e)

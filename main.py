@@ -1,8 +1,9 @@
 """
-Sentinel: Risk Intelligence Suite - one program, two tools:
+Sentinel: Risk Intelligence Suite - one program, one dataset (NIJ):
 
-  1) Entity research : database search + web search + LLM analysis (local Llama or Gemini)
-  2) Risk level check: ML model predicts Low/Medium/High supervision risk for an NIJ record ID
+  1) Full risk report: NIJ record ID -> ML prediction + comparison with the dataset +
+                       rule-based report + LLM analysis (local Llama or Gemini), saved to outputs/
+  2) Quick check     : ML model predicts Low/Medium/High supervision risk for an NIJ record ID
   3) (Re)train the ML model
 
 Run:  python main.py
@@ -30,27 +31,35 @@ DISCLAIMER = ("Research/education project only. Outputs are NOT validated risk t
 
 
 # ----------------------------------------------------------------------------------------
-# Option 1: entity research (all the work happens in pipeline.py)
+# Option 1: full AI risk report for one NIJ record ID (all the work happens in pipeline.py)
 # ----------------------------------------------------------------------------------------
-def run_entity_research():
-    from pipeline import run_research  # imported here so the ML option works without these libraries
+def run_id_research():
+    import ml_model
+    from pipeline import run_research
 
-    query = input("\n🔎 Enter a person or company to research: ").strip()
-    if not query:
-        print("No input provided.")
+    try:
+        bundle = get_model()
+        prepared = ml_model.load_and_prepare()
+    except FileNotFoundError as e:
+        print(f"❌ {e}")
         return
-    logging.info(f"Research query received: {query}")
-    country = input("   Country, if known (Enter to skip): ").strip()
-    dob = input("   Date of birth YYYY-MM-DD, if known (Enter to skip): ").strip()
 
-    print("\nResearching (database + web + LLM). A local Llama can take a minute...\n")
-    out = run_research(query, country, dob)
-
-    print("=" * 60)
-    print(out["markdown"])
-    print("=" * 60)
-    if out["files"]:
-        print(f"💾 Report saved to:\n   {out['files'][0]}\n   {out['files'][1]}")
+    print("Enter an ID from the NIJ dataset. Type 'b' to go back.")
+    while True:
+        text = input("\n🔎 NIJ record ID to research: ").strip()
+        if text.lower() == "b":
+            return
+        if not text.isdigit():
+            print("Please enter a number.")
+            continue
+        logging.info(f"Research request for ID {text}")
+        print("\nResearching (dataset + ML model + LLM). A local Llama can take a minute...\n")
+        out = run_research(int(text), bundle, prepared)
+        print("=" * 60)
+        print(out["markdown"])
+        print("=" * 60)
+        if out["files"]:
+            print(f"💾 Report saved to:\n   {out['files'][0]}\n   {out['files'][1]}")
 
 
 # ----------------------------------------------------------------------------------------
@@ -103,14 +112,14 @@ def main():
     print(DISCLAIMER)
 
     while True:
-        print("\n[1] Research a person/company (database + web + LLM report)")
-        print("[2] Check a risk level by NIJ record ID (ML model)")
+        print("\n[1] Full AI risk report for an NIJ record ID (dataset + ML + LLM)")
+        print("[2] Quick risk level for an NIJ record ID (ML model only)")
         print("[3] Retrain the ML model")
         print("[q] Quit")
         choice = input("Choose: ").strip().lower()
 
         if choice == "1":
-            run_entity_research()
+            run_id_research()
         elif choice == "2":
             run_risk_checker()
         elif choice == "3":
