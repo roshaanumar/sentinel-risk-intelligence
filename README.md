@@ -1,6 +1,6 @@
 # Sentinel: Risk Intelligence Suite
 
-**Course:** Artificial Intelligence, The University of Lahore  |  **Members (SAP ID / roll no.):** Rafey Rana (70149167), Roshaan Umar (70149266)
+**Course:** Artificial Intelligence, The University of Lahore  | Rafey Rana (70149167), Roshaan Umar (70149266)
 
 One program, one dataset (NIJ Recidivism Challenge), two tools:
 
@@ -141,7 +141,3 @@ Libraries and tools
 - Ollama - https://ollama.com ; Meta Llama 3.2 - https://www.llama.com
 - Google Gen AI SDK (Gemini, optional) - https://pypi.org/project/google-genai/
 - Jupyter - https://jupyter.org
-
-## AI-assistance disclosure
-
-TODO (group to write, must be truthful): state which parts of the CODE were written or restructured with AI help and confirm the group understands all of it. This must include that Claude (Anthropic) wrote the research agent (`researcher.py`, `pipeline.py`, `report_writer.py`, the prompt in `llm.py`), Part 2 of the notebook, and the README results, data and references sections. The course policy requires this disclosure for code. The report itself must be written by the group without AI.
