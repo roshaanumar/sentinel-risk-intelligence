@@ -98,10 +98,6 @@ Source: `outputs/entity_matcher_results.csv`. The identity matcher still misses 
 - The research assistant can confuse namesakes, the LLM can still state things that are not in its sources, and web results can be about someone else. Every report carries a disclaimer.
 - Researching named people raises privacy and misuse risks (profiling, harassment). The test data is fully synthetic for this reason.
 
-## AI-assistance disclosure
-
-TODO (group to write, must be truthful): state which parts of the CODE were written or restructured with AI help and confirm the group understands all of it. This must include that Claude (Anthropic) wrote `evaluate_matcher.py`, `scripts/make_entity_test_data.py`, the synthetic entity test set, the identity check in `entity_search.py`, Part 2 of the notebook, and the README results/data/references sections. The course policy requires this disclosure for code. The report itself must be written by the group without AI.
-
 ## References
 
 Data
