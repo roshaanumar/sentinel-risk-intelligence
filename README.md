@@ -117,5 +117,3 @@ Libraries and tools
 - Google Gen AI SDK (Gemini, optional) - https://pypi.org/project/google-genai/
 - Jupyter - https://jupyter.org
 
-Tutorials
-- TODO: add any tutorials or lab material you used.
