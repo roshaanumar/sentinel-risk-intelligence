@@ -42,7 +42,7 @@ Totals: 70 MATCH, 60 NO_MATCH, 15 POSSIBLE_MATCH; 75 people, 70 companies.
 
 ## How it is used
 
-- `python evaluate_matcher.py` (or Part 3 of the notebook) compares a name-only search with the
+- `python evaluate_matcher.py` compares a name-only search with the
   identity matcher in `entity_search.identity_label()` and saves
   `outputs/entity_matcher_results.csv` and `outputs/entity_01_matcher_confusion.png`.
 - `python main.py`, option 1, searches this file as its database.

@@ -23,7 +23,7 @@ report_writer.py     builds and saves the Markdown/JSON report
 llm.py               LLM analysis (Ollama/Llama or Gemini)
 config.py            paths and settings
 scripts/             make_entity_test_data.py (builds the synthetic entity test set)
-notebooks/           ML + research agent + evaluation, one notebook
+notebooks/           ML classifier + research agent full risk report, one notebook
 data/                NIJ_DataSet.csv, entity_matching_test_cases.csv
 outputs/             plots and result tables (created by running the code)
 docs/                notes about the entity dataset
@@ -50,9 +50,9 @@ The first time you choose `2`, the models are trained (about a minute) and saved
 
 Try option 1 with `Elsbeth Okonkwe`, country `United Arab Emirates`, date of birth `1991-02-20`: the database has two people with that name, and the report keeps only the right one.
 
-Notebook: open `notebooks/sentinel_ml_risk_classifier.ipynb` and run all cells. Part 1 is the ML classifier, Part 2 builds a full risk report step by step (database, web, rule-based report, AI analysis, saved report), Part 3 evaluates the identity matching.
+Notebook: open `notebooks/sentinel_ml_risk_classifier.ipynb` and run all cells. Part 1 is the ML classifier, Part 2 builds a full risk report step by step (database, web, rule-based report, AI analysis, saved report).
 
-Evaluate the research assistant's matching on its own:
+Evaluate the research assistant's identity matching (a standalone script, not part of the notebook):
 
 ```bash
 python evaluate_matcher.py
@@ -100,7 +100,7 @@ Source: `outputs/entity_matcher_results.csv`. The identity matcher still misses 
 
 ## AI-assistance disclosure
 
-TODO (group to write, must be truthful): state which parts of the CODE were written or restructured with AI help and confirm the group understands all of it. This must include that Claude (Anthropic) wrote `evaluate_matcher.py`, `scripts/make_entity_test_data.py`, the synthetic entity test set, the identity check in `entity_search.py`, Parts 2 and 3 of the notebook, and the README results/data/references sections. The course policy requires this disclosure for code. The report itself must be written by the group without AI.
+TODO (group to write, must be truthful): state which parts of the CODE were written or restructured with AI help and confirm the group understands all of it. This must include that Claude (Anthropic) wrote `evaluate_matcher.py`, `scripts/make_entity_test_data.py`, the synthetic entity test set, the identity check in `entity_search.py`, Part 2 of the notebook, and the README results/data/references sections. The course policy requires this disclosure for code. The report itself must be written by the group without AI.
 
 ## References
 
