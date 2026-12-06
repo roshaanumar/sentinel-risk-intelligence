@@ -1,0 +1,93 @@
+{
+  "person_id": 5,
+  "timestamp": "2026-12-06 17:49",
+  "llm": "Ollama (llama3.2:latest)",
+  "warnings": [],
+  "report": {
+    "record": {
+      "id": 5,
+      "split": "TEST (held out, not used for training)",
+      "profile": {
+        "Age_at_Release": "33-37",
+        "Education_Level": "Less than HS diploma",
+        "Dependents": "3 or more",
+        "Prison_Offense": "Violent/Non-Sex",
+        "Prison_Years": "1-2 years",
+        "Gang_Affiliated": "No",
+        "Prior_Arrest_Episodes_Felony": "4",
+        "Prior_Arrest_Episodes_Misd": "4",
+        "Prior_Arrest_Episodes_Violent": "3 or more",
+        "Prior_Arrest_Episodes_GunCharges": "No",
+        "Prior_Arrest_Episodes_DVCharges": "Yes",
+        "Prior_Conviction_Episodes_Felony": "1",
+        "Prior_Conviction_Episodes_Viol": "Yes",
+        "Prior_Revocations_Parole": "No",
+        "Prior_Revocations_Probation": "No",
+        "Residence_Changes": "0",
+        "Program_Attendances": "7",
+        "Program_UnexcusedAbsences": "0",
+        "DrugTests_THC_Positive": 0.0,
+        "DrugTests_Cocaine_Positive": 0.0,
+        "DrugTests_Meth_Positive": 0.059,
+        "DrugTests_Other_Positive": 0.0,
+        "Percent_Days_Employed": 0.204,
+        "Jobs_Per_Year": 0.929
+      }
+    },
+    "ml_prediction": {
+      "model": "Gradient Boosting",
+      "level": "Medium",
+      "probabilities": {
+        "High": 0.107,
+        "Low": 0.27,
+        "Medium": 0.622
+      },
+      "confidence": 0.622
+    },
+    "dataset_context": {
+      "felony_arrests_percentile": 30.9,
+      "employment_percentile": 39.8,
+      "peer_group": "age 33-37, offense Violent/Non-Sex",
+      "peer_count": 534,
+      "peer_high_risk_pct": 20.4,
+      "peer_rearrest_3y_pct": 55.1
+    },
+    "rules": {
+      "risk_factors": [
+        "Repeated violent arrests (3 or more)",
+        "Prior domestic violence charges",
+        "Prior violent conviction",
+        "Positive drug tests (Meth)",
+        "Rarely employed (20% of days)"
+      ],
+      "protective_factors": [],
+      "points": 5,
+      "level": "High"
+    },
+    "verification": {
+      "conflicts": [
+        "The ML model says Medium but the simple rules say High."
+      ]
+    },
+    "summary": "The ML model (Gradient Boosting) predicts MEDIUM risk (62%). The rules find 5 risk factor(s) and 0 protective factor(s), which points to HIGH. They disagree.",
+    "recorded_score": 4.0
+  },
+  "ai": {
+    "record_id": 5,
+    "risk_level": "High",
+    "confidence": 0.622,
+    "key_risk_factors": [
+      "Repeated violent arrests (3 or more)",
+      "Positive drug tests (Meth)",
+      "Rarely employed (20% of days)"
+    ],
+    "protective_factors": [],
+    "conflicts": [
+      "The ML model says Medium but the simple rules say High."
+    ],
+    "evidence_reliability": "ML model confidence: 0.622, Rules: 5 points",
+    "overall_assessment": "This is a research exercise, and the prediction should not be used for real-world decision-making."
+  },
+  "ai_error": null,
+  "error": null
+}
